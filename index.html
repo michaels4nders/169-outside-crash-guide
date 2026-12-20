@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Interactive Aircraft Guide</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #111111;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: sans-serif;
+  }
+
+  /* Wrapper scales cleanly to fill the browser window */
+  .container {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    max-width: 100vw;
+    max-height: 100vh;
+  }
+
+  .container img {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    object-fit: contain;
+  }
+
+  /* SVG sits identically over the scaled image */
+  .container svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Subtle pulsing glow so clickable areas are obvious immediately */
+  @keyframes pulseHint {
+    0% { stroke-opacity: 0.75; fill-opacity: 0.22; }
+    50% { stroke-opacity: 1; fill-opacity: 0.35; }
+    100% { stroke-opacity: 0.75; fill-opacity: 0.22; }
+  }
+
+  .hotspot {
+    fill: rgba(255, 215, 0, 0.25);
+    stroke: #ffd700;
+    stroke-width: 4;
+    cursor: pointer;
+    animation: pulseHint 2.5s infinite ease-in-out;
+    transition: fill 0.2s ease, stroke 0.2s ease;
+  }
+
+  /* Turns bold solid color on hover */
+  .hotspot:hover {
+    animation: none;
+    fill: rgba(255, 215, 0, 0.75);
+    stroke: #ffffff;
+    stroke-width: 5;
+  }
+
+  /* Pop-up video player */
+  #videoModal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.88);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+  #videoContainer {
+    position: relative;
+    max-width: 90%;
+    max-height: 90%;
+    text-align: right;
+  }
+  video {
+    width: 100%;
+    max-height: 82vh;
+    border-radius: 6px;
+    box-shadow: 0 4px 25px rgba(0,0,0,0.8);
+  }
+  #closeBtn {
+    background: #ff4444;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    font-size: 15px;
+    font-weight: bold;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <img id="mainImg" src="169 green.webp" alt="Interactive Diagram">
+  <svg id="hotspotSvg" preserveAspectRatio="xMidYMid meet">
+    <!-- 1. Pitot (rect: 752,643 to 847,688) -->
+    <rect class="hotspot" x="752" y="643" width="95" height="45" rx="6" onclick="playVideo('Pitot.mp4')">
+      <title>Pitot</title>
+    </rect>
+
+    <!-- 2. Front Door (rect: 982,660 to 1077,719) -->
+    <rect class="hotspot" x="982" y="660" width="95" height="59" rx="6" onclick="playVideo('Front Door.mp4')">
+      <title>Front Door</title>
+    </rect>
+
+    <!-- 3. Rear Door (rect: 1154,665 to 1260,715) -->
+    <rect class="hotspot" x="1154" y="665" width="106" height="50" rx="6" onclick="playVideo('Rear Door.mp4')">
+      <title>Rear Door</title>
+    </rect>
+
+    <!-- 4. Rear Emergency Egress (poly) -->
+    <polygon class="hotspot" points="1272,485 1272,677 1385,675 1387,492" onclick="playVideo('Rear Emergency.mp4')">
+      <title>Rear Emergency Egress</title>
+    </polygon>
+
+    <!-- 5. Front Emergency Egress (poly) -->
+    <polygon class="hotspot" points="1077,657 1095,450 982,436 908,657" onclick="playVideo('Front Emergency.mp4')">
+      <title>Front Emergency Egress</title>
+    </polygon>
+
+    <!-- 6. Boot (rect: 1561,522 to 1638,700) -->
+    <rect class="hotspot" x="1561" y="522" width="77" height="178" rx="6" onclick="playVideo('Boot.mp4')">
+      <title>Boot</title>
+    </rect>
+  </svg>
+</div>
+
+<div id="videoModal" onclick="closeVideo(event)">
+  <div id="videoContainer">
+    <button id="closeBtn" onclick="forceClose()">✕ Close Video</button><br>
+    <video id="player" controls></video>
+  </div>
+</div>
+
+<script>
+  const img = document.getElementById('mainImg');
+  const svg = document.getElementById('hotspotSvg');
+  
+  function setViewBox() {
+    if (img.naturalWidth && img.naturalHeight) {
+      svg.setAttribute('viewBox', `0 0 ${img.naturalWidth} ${img.naturalHeight}`);
+    }
+  }
+  img.onload = setViewBox;
+  if (img.complete) setViewBox();
+
+  function playVideo(file) {
+    const modal = document.getElementById('videoModal');
+    const player = document.getElementById('player');
+    player.src = file;
+    modal.style.display = 'flex';
+    player.play();
+  }
+
+  function closeVideo(e) {
+    if (e.target.id === 'videoModal') {
+      forceClose();
+    }
+  }
+
+  function forceClose() {
+    const modal = document.getElementById('videoModal');
+    const player = document.getElementById('player');
+    player.pause();
+    player.src = "";
+    modal.style.display = 'none';
+  }
+</script>
+
+</body>
+</html>
